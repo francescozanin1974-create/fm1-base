@@ -473,14 +473,15 @@ cv_blit(0, 180);
 }
 void app_tick(void)
 {
-    int app_file_busy(void) { return 0; }
-uint32_t now = plat_ms();
-static uint32_t last_draw;
-input();
-speak();
-if (ui.redraw || now - last_draw >= 40u) {
-ui.redraw = 0;
-last_draw = now;
-draw();
+    uint32_t now = plat_ms();
+    static uint32_t last_draw;
+    input();
+    speak();
+    if (ui.redraw || now - last_draw >= 40u) {
+        ui.redraw = 0;
+        last_draw = now;
+        draw();
+    }
 }
-}
+
+int app_file_busy(void) { return 0; }
