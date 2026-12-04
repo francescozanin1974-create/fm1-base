@@ -487,3 +487,4 @@ void app_tick(void)
 int app_file_busy(void) { return 0; }
 void app_ui_init(void) { ui.redraw = 1; }
 void app_frame(void) { app_tick(); }
+void app_file_changed(void) { ui.redraw = 1; }
