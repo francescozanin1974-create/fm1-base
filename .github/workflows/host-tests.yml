@@ -39,9 +39,11 @@ jobs:
       - name: Fetch AC79 SDK boot files from GitHub mirror
         run: |
           H="github.com"
-          R="jieli-tech/fw-AC79_AIoT_SDK.git"
-          git clone --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 --filter=blob:none --sparse "https://${H}/${R}" .toolchain/ac79-sdk || \
-          git clone --depth 1 --filter=blob:none --sparse "https://${H}/${R}" .toolchain/ac79-sdk
+          R1="amitv87/fw-AC79_AIoT_SDK.git"
+          R2="sqtech-ai/fw-AC79_AIoT_SDK.git"
+          git clone --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 --filter=blob:none --sparse "https://${H}/${R1}" .toolchain/ac79-sdk || \
+          git clone --depth 1 --filter=blob:none --sparse "https://${H}/${R1}" .toolchain/ac79-sdk || \
+          git clone --depth 1 --filter=blob:none --sparse "https://${H}/${R2}" .toolchain/ac79-sdk
           cd .toolchain/ac79-sdk && git sparse-checkout set cpu/wl82/tools
 
       - name: Build Forest 1 Package (.fwsc)
