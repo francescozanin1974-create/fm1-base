@@ -51,7 +51,7 @@ jobs:
           PYTHON: .venv/bin/python
         run: tests/run_tests.sh
 
-        - name: Upload Forest 1 Firmware (.fwsc)
+      - name: Upload Forest 1 Firmware (.fwsc)
         uses: actions/upload-artifact@v4
         with:
           name: forest1-fm1-firmware
