@@ -32,10 +32,16 @@ jobs:
           path: .toolchain/downloads
           key: tools-${{ runner.os }}-${{ hashFiles('tools/toolchain.lock') }}
 
-      - name: The pinned toolchain, SDK files, Node
+      - name: Install JieLi Toolchain
+        run: tools/setup_toolchain.sh --only jieli
+
+      - name: Fetch AC79 SDK boot files from GitHub mirror
         run: |
-          git config --global url."https://github.com".insteadOf "https://gitee.com"
-          tools/setup_toolchain.sh --only jieli,ac79-sdk,node
+          mkdir -p .toolchain/ac79-sdk/cpu/wl82/tools
+          BASE="https://githubusercontent.com"
+          curl -fL "$BASE/uboot.boot" -o .toolchain/ac79-sdk/cpu/wl82/tools/uboot.boot
+          curl -fL "$BASE/cfg_tool.bin" -o .toolchain/ac79-sdk/cpu/wl82/tools/cfg_tool.bin
+          curl -fL "$BASE/eq_cfg_hw.bin" -o .toolchain/ac79-sdk/cpu/wl82/tools/eq_cfg_hw.bin
 
       - name: Build Forest 1 Package (.fwsc)
         run: .venv/bin/python tools/build.py template --no-ble
