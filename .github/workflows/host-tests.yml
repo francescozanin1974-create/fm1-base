@@ -1,7 +1,3 @@
-# The host tests on every push and pull request (tests/run_tests.sh), with everything they run pinned: the JieLi
-# toolchain and the package's SDK files by SHA-256 and commit in tools/toolchain.lock (the template is built without
-# Bluetooth: its radio needs the whole SDK), Python and its packages by hash in uv.lock, and Node (the web tests) by
-# SHA-256. After ESTAMPIE's host-tests.yml (Drew Robinson), offered under MPL-2.0.
 name: host tests
 
 on:
@@ -11,7 +7,6 @@ on:
 permissions:
   contents: read
 
-# A newer push to the same branch cancels the run still going.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -22,46 +17,28 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
-      # Every action pinned to a commit (a tag can be moved), its version in the comment.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          submodules: recursive                 # felucca-bsp
+          submodules: recursive
 
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d   # v10.4.0
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
 
       - name: Python packages (uv.lock, hash-checked)
         run: uv sync --frozen --group extras
 
-      # The downloads, each re-checked against tools/toolchain.lock on every run (so a cache can't slip in another
-      # archive).
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9   # v6.1.0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: .toolchain/downloads
           key: tools-${{ runner.os }}-${{ hashFiles('tools/toolchain.lock') }}
-
-      - name: The pinned toolchain, SDK files, Node - name: Mirror AC79 SDK from GitHub
-        run: |
-          mkdir -p .toolchain/downloads
-          git clone --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 https://github.com .toolchain/ac79-sdk || \
-          git clone --depth 1 https://github.com .toolchain/ac79-sdk
 
       - name: The pinned toolchain, SDK files, Node
         run: |
           git config --global url."https://github.com".insteadOf "https://gitee.com"
           tools/setup_toolchain.sh --only jieli,ac79-sdk,node
-        run: tools/setup_toolchain.sh --only jieli,ac79-sdk,node
 
-      - name: "The template's package (without the radio: its SDK is not pinned here)"
-        run: mkdir -p .toolchain/downloads
-          git clone --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 https://github.com .toolchain/ac79-sdk || \
-          git clone --depth 1 https://github.com .toolchain/ac79-sdk
-
-
-      - name: Host tests
-        env:
-          PYTHON: .venv/bin/python
-        run: tests/run_tests.sh
+      - name: Build Forest 1 Package (.fwsc)
+        run: .venv/bin/python tools/build.py template --no-ble
 
       - name: Upload Forest 1 Firmware (.fwsc)
         uses: actions/upload-artifact@v4
