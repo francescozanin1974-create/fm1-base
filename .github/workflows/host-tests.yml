@@ -37,11 +37,9 @@ jobs:
 
       - name: Fetch AC79 SDK boot files from GitHub mirror
         run: |
-          mkdir -p .toolchain/ac79-sdk/cpu/wl82/tools
-          BASE="https://githubusercontent.com"
-          curl -fL "$BASE/uboot.boot" -o .toolchain/ac79-sdk/cpu/wl82/tools/uboot.boot
-          curl -fL "$BASE/cfg_tool.bin" -o .toolchain/ac79-sdk/cpu/wl82/tools/cfg_tool.bin
-          curl -fL "$BASE/eq_cfg_hw.bin" -o .toolchain/ac79-sdk/cpu/wl82/tools/eq_cfg_hw.bin
+          git clone --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 --filter=blob:none --sparse https://github.com .toolchain/ac79-sdk || \
+          git clone --depth 1 --filter=blob:none --sparse https://github.com .toolchain/ac79-sdk
+          cd .toolchain/ac79-sdk && git sparse-checkout set cpu/wl82/tools
 
       - name: Build Forest 1 Package (.fwsc)
         run: .venv/bin/python tools/build.py template --no-ble
