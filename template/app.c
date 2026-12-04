@@ -487,4 +487,4 @@ void app_tick(void)
 int app_file_busy(void) { return 0; }
 void app_ui_init(void) { ui.redraw = 1; }
 void app_frame(void) { app_tick(); }
-void app_file_changed(void) { ui.redraw = 1; }
+void app_file_changed(uint32_t obj) { if (obj == OBJ_SETTINGS) settings_load(); ui.redraw = 1; }
