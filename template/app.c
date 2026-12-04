@@ -485,3 +485,4 @@ void app_tick(void)
 }
 
 int app_file_busy(void) { return 0; }
+void app_ui_init(void) { ui.redraw = 1; }
