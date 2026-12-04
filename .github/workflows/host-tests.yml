@@ -40,11 +40,23 @@ jobs:
           path: .toolchain/downloads
           key: tools-${{ runner.os }}-${{ hashFiles('tools/toolchain.lock') }}
 
+      - name: The pinned toolchain, SDK files, Node - name: Mirror AC79 SDK from GitHub
+        run: |
+          mkdir -p .toolchain/downloads
+          git clone --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 https://github.com .toolchain/ac79-sdk || \
+          git clone --depth 1 https://github.com .toolchain/ac79-sdk
+
       - name: The pinned toolchain, SDK files, Node
+        run: |
+          git config --global url."https://github.com".insteadOf "https://gitee.com"
+          tools/setup_toolchain.sh --only jieli,ac79-sdk,node
         run: tools/setup_toolchain.sh --only jieli,ac79-sdk,node
 
       - name: "The template's package (without the radio: its SDK is not pinned here)"
-        run: .venv/bin/python tools/build.py template --no-ble
+        run: mkdir -p .toolchain/downloads
+          git clone --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 https://github.com .toolchain/ac79-sdk || \
+          git clone --depth 1 https://github.com .toolchain/ac79-sdk
+
 
       - name: Host tests
         env:
