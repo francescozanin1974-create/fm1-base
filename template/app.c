@@ -473,6 +473,7 @@ cv_blit(0, 180);
 }
 void app_tick(void)
 {
+    int app_file_busy(void) { return 0; }
 uint32_t now = plat_ms();
 static uint32_t last_draw;
 input();
